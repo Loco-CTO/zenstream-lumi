@@ -41,6 +41,11 @@ jobs:
           cache-dependency-path: pyproject.toml
       - name: Install package test dependencies
         run: python -m pip install -e ".[dev,service]"
+      - name: Check installed dependency compatibility
+        run: python -m pip check
+      - name: Resolve all optional dependencies together
+        if: matrix.target == 'linux-x64'
+        run: python -m pip install --dry-run --ignore-installed ".[dev,service,embedded,model-install]"
       - name: Check release tag
         if: startsWith(github.ref, 'refs/tags/')
         run: python scripts/build_release.py --tag "${GITHUB_REF_NAME}" --check-tag

@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 import venv
 from collections.abc import Sequence
 from pathlib import Path
@@ -76,9 +77,14 @@ def _install_offline_and_verify(
         install = [str(python), "-m", "pip", "install", "--no-index"]
         for wheelhouse in resolved_wheelhouses:
             install.extend(("--find-links", str(wheelhouse)))
+        with (Path(__file__).resolve().parents[1] / "pyproject.toml").open("rb") as project_file:
+            project = tomllib.load(project_file)
+        extras = project["project"]["optional-dependencies"]
+        install.extend(extras["embedded"] + extras["model-install"])
         install.append(f"llama-cpp-python=={_LLAMA_CPP_VERSION}")
         print("Installing llama-cpp-python from local wheelhouses into a clean venv")
         subprocess.run(install, check=True, timeout=600)
+        subprocess.run([str(python), "-m", "pip", "check"], check=True, timeout=60)
 
         verify = [str(python), str(Path(__file__).resolve()), "--verify-installed"]
         for backend in required_backends:
