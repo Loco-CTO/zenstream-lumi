@@ -408,4 +408,13 @@ jobs:
           --generate-notes
           --title "Lumi ${GITHUB_REF_NAME}"
 
-
+  dependency-compatibility:
+    name: Dependency compatibility
+    needs: [tests]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require successful validation
+        env:
+          RESULT: ${{ needs.tests.result }}
+        run: test "$RESULT" = success
